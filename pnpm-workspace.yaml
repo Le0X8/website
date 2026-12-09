@@ -1,5 +1,5 @@
 allowBuilds:
-  '@tailwindcss/oxide': true
-  workerd: true
   sharp: true
+  workerd: true
   esbuild: true
+engineStrict: true
