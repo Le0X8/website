@@ -49,7 +49,7 @@
 	$effect(() => {
 		// btoa(btoa(btoa('<EMAIL>'))).split('').map((chr, i) => i.toString(36)+chr).sort((a, b) => Math.random() - 0.5).join('+');
 		const email =
-			'1W+3k+4V+0W+52+7t+6R+2t+dm+fh+cb+ex+aR+9n+8S+bS+q9+gU+iV+hl+t0+rj+jK+ll+oa+ke+pE+sR+md+ns+up+v1+1eE+wV+y5+xG+zK+1dF+1cU+1f9+12V+1j=+10a+11F+1gP+136+16F+1hQ+1i=+15n+14V+17X+19G+1aM+1b5+18W';
+			'jK+0W+2t+3k+10a+1W+hl+yh+xk+wT+gU+zW+7t+13u+6R+52+iV+ke+4V+ll+11k+121+15n+aR+16c+8S+bS+9n+cb+17=+ns+14U+md+dm+ex+q5+fh+pE+rk+oa+uZ+t0+sV+vY';
 		mail = atob(
 			atob(
 				atob(
