@@ -1,1 +1,8 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/crimson-pro';
+@import '@fontsource-variable/cascadia-code';
+
+@theme {
+	--font-serif: 'Crimson Pro Variable', 'Crimson Pro', 'Noto Serif', serif;
+	--font-mono: 'Cascadia Code Variable', 'Cascadia Code', monospace;
+}
