@@ -1,3 +1,7 @@
+<svelte:head>
+	<title>Privacy Policy – Leonard Lesinski</title>
+</svelte:head>
+
 # Privacy Policy
 
 This website does not collect any personal data. For your privacy and security, no cookies,

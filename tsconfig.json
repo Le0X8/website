@@ -6,5 +6,12 @@
 		"checkJs": false,
 		"types": ["$app/types", "node", "./worker-configuration.d.ts"]
 	},
-	"include": ["src", "vite.config.ts", "prettier.config.js", "eslint.config.js"]
+	// Dot-directories are skipped by "src", so `.well-known` has to be listed explicitly.
+	"include": [
+		"src",
+		"src/routes/.well-known/**/*",
+		"vite.config.ts",
+		"prettier.config.js",
+		"eslint.config.js"
+	]
 }

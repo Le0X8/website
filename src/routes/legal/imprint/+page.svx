@@ -1,6 +1,10 @@
+<svelte:head>
+	<title>Impressum – Leonard Lesinski</title>
+</svelte:head>
+
 # Impressum
 
-Angaben gemäß § 5 TMG:
+Angaben gemäß § 5 DDG:
 
 ## Verantwortlicher
 

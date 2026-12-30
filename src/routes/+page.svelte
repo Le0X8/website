@@ -1,30 +1,23 @@
 <script lang="ts">
-	import profile from '#lib/assets/profile.jpg';
-	import { onMount } from 'svelte';
-
-	onMount(() => {
-		const redacted = '3v.2V.0T.1G.7y.5m.4b.6F.dX.eM.cZ.fu.8Z.9E.bM.aB.ju.hW.ga.i4.np.kc.l2.mt'; // btoa('<email>').split('').map((c,i)=>i.toString(36)+c).sort(()=>Math.random()-.5).join('.')
-		const decoded = atob(
-			redacted
-				.split('.')
-				.sort((a, b) => a[0].localeCompare(b[0]))
-				.map((c) => c.slice(1))
-				.join('')
-		);
-
-		const link = document.querySelector('a[href="about:blank"]')!;
-		link.setAttribute('href', 'mailto:' + decoded);
-		link.innerHTML = decoded;
-	});
+	import Card from '#lib/components/Card.svelte';
+	import EmailLink from '#lib/components/EmailLink.svelte';
+	import ExternalLink from '#lib/components/ExternalLink.svelte';
 </script>
+
+<svelte:head>
+	<title>Leonard Lesinski</title>
+</svelte:head>
 
 <div class={['flex', 'gap-8']}>
 	<aside class={['flex flex-col', 'max-w-70']}>
-		<enhanced:img src={profile} alt="" class={['rounded-2xl']} />
+		<enhanced:img
+			src="#lib/assets/profile.jpg?w=280;560;840"
+			sizes="280px"
+			alt=""
+			class={['rounded-2xl']}
+		/>
 	</aside>
-	<article
-		class={['bg-black/33', 'rounded-2xl', 'px-6 py-4', 'max-w-240', 'grow', 'flex flex-col']}
-	>
+	<Card as="article" class={['max-w-240', 'grow', 'flex flex-col']}>
 		<h1 class={['text-5xl', 'font-semibold']}>Leonard Lesinski</h1>
 		<h2 class={['text-zinc-500']}>he/him</h2>
 
@@ -36,24 +29,24 @@
 		<div class={['grow']}></div>
 
 		<ul class={['pb-2', 'text-lg']}>
-			<li><b class="font-bold">Mail</b>: <a href="about:blank">please wait...</a></li>
+			<li><b class="font-bold">Mail</b>: <EmailLink /></li>
 			<li>
-				<a href="https://github.com/Le0X8" class={['mr-1', 'underline']}>GitHub</a> |
-				<a href="https://linkedin.com/in/leonard-lesinski-6a60a91b4" class={['mx-1', 'underline']}>
+				<ExternalLink href="https://github.com/Le0X8" class="mr-1">GitHub</ExternalLink> |
+				<ExternalLink href="https://linkedin.com/in/leonard-lesinski-6a60a91b4" class="mx-1">
 					LinkedIn
-				</a>
+				</ExternalLink>
 				|
-				<a href="https://x.com/le0_x8" class={['ml-1', 'underline']}>Twitter</a>
+				<ExternalLink href="https://x.com/le0_x8" class="ml-1">Twitter</ExternalLink>
 			</li>
 		</ul>
-	</article>
+	</Card>
 </div>
 
-<div class={['bg-black/33', 'rounded-2xl', 'px-6 py-4', 'font-mono']}>
+<Card class="font-mono">
 	<span class={['text-lime-600']}>leonard@lesinski</span>:<span class={['text-sky-600']}> ~ </span>$
 	curl -L les.in.ski
-</div>
+</Card>
 
-<div class={['bg-black/33', 'rounded-2xl', 'px-6 py-4']}>
+<Card>
 	<h2>Projects</h2>
-</div>
+</Card>

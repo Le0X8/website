@@ -1,7 +1,9 @@
 <script lang="ts">
 	import './layout.css';
 	import favicon from '#lib/assets/favicon.svg';
+	import FooterLink from '#lib/components/FooterLink.svelte';
 	import type { LayoutProps } from './$types';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 
 	let root = $derived(page.url.pathname === '/');
@@ -30,7 +32,7 @@
 						'[&_img]:my-4 [&_img]:rounded-lg'
 					]}
 				>
-					<a href="/" class={['block', 'mb-4']}>
+					<a href={resolve('/')} class={['block', 'mb-4']}>
 						<span class={['text-2xl']}>Leonard Lesinski</span>
 						<span class={['float-right', 'text-zinc-500']}>&larr; back to home</span>
 					</a>
@@ -43,8 +45,8 @@
 				<p>
 					<span class={['float-left']}>(c) 2021-2027 Leonard Lesinski</span>
 					<span class={['float-right', 'text-zinc-500']}>
-						<a href="/legal/imprint" class={['hover:underline']}>Imprint</a> |
-						<a href="/legal/privacy" class={['hover:underline']}>Privacy Policy</a>
+						<FooterLink href={resolve('/legal/imprint')}>Imprint</FooterLink> |
+						<FooterLink href={resolve('/legal/privacy')}>Privacy Policy</FooterLink>
 					</span>
 				</p>
 			</footer>
