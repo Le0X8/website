@@ -22,5 +22,5 @@
 
 <IconLink href={address && `mailto:${address}`}>
 	{#snippet icon()}<Mail class="size-5 shrink-0" aria-hidden="true" />{/snippet}
-	{address ?? 'please wait...'}
+	<span class="lowercase">{address ?? 'please wait...'}</span>
 </IconLink>

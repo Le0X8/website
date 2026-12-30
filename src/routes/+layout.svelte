@@ -16,36 +16,37 @@
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
-<div class={['bg-linear-to-br from-zinc-950 to-zinc-900', 'font-serif text-zinc-200']}>
-	<div
-		class={['min-h-screen w-full', 'bg-[url(/noise.png)] bg-size-[256px_256px] bg-blend-overlay']}
-	>
-		{#if root}
-			{@render children()}
-		{:else}
-			<main class="mx-auto flex min-h-svh max-w-240 flex-col gap-8 px-4 pt-16">
-				<article
-					class={[
-						'grow',
-						'[&_a]:hover:underline',
-						'[&_h1]:text-5xl [&_h1]:font-semibold',
-						'[&_h2]:text-2xl [&_h2]:font-semibold',
-						'[&_p]:my-4',
-						'[&_img]:my-4'
-					]}
-				>
-					<a href={resolve('/')} class="mb-4 flex flex-wrap items-center justify-between gap-x-8">
-						<span class="text-2xl">Leonard Lesinski</span>
-						<span class="flex items-center gap-1 text-zinc-400">
-							<ArrowLeft class="size-4" aria-hidden="true" /> back to home
-						</span>
-					</a>
+<!-- The gradient stays in place while the noise scrolls with the page. -->
+<div class="fixed inset-0 -z-10 bg-linear-to-br from-zinc-950 to-zinc-900"></div>
 
-					{@render children()}
-				</article>
+<div
+	class="min-h-screen w-full bg-[url(/noise.png)] bg-size-[256px_256px] font-serif text-zinc-200 bg-blend-overlay"
+>
+	{#if root}
+		{@render children()}
+	{:else}
+		<main class="mx-auto flex min-h-svh max-w-240 flex-col gap-8 px-4 pt-16">
+			<article
+				class={[
+					'grow',
+					'[&_a]:hover:underline',
+					'[&_h1]:text-5xl [&_h1]:font-semibold',
+					'[&_h2]:text-2xl [&_h2]:font-semibold',
+					'[&_p]:my-4',
+					'[&_img]:my-4'
+				]}
+			>
+				<a href={resolve('/')} class="mb-4 flex flex-wrap items-center justify-between gap-x-8">
+					<span class="text-2xl">Leonard Lesinski</span>
+					<span class="flex items-center gap-1 text-zinc-400">
+						<ArrowLeft class="size-4" aria-hidden="true" /> back to home
+					</span>
+				</a>
 
-				<Footer />
-			</main>
-		{/if}
-	</div>
+				{@render children()}
+			</article>
+
+			<Footer />
+		</main>
+	{/if}
 </div>

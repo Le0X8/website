@@ -1,5 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { slug } from '#lib/slug.ts';
+	import HeadingAnchor from './HeadingAnchor.svelte';
 
 	interface Props {
 		title: string;
@@ -8,12 +10,17 @@
 	}
 
 	let { title, icon, children }: Props = $props();
+
+	let id = $derived(slug(title));
 </script>
 
 <section>
-	<h2 class="flex items-center gap-3 border-b border-teal-700 pb-2 text-3xl font-semibold">
+	<h2
+		{id}
+		class="group flex scroll-mt-24 items-center gap-3 border-b border-teal-700 pb-2 text-3xl font-semibold md:scroll-mt-8"
+	>
 		{@render icon()}
-		{title}
+		<span>{title} <HeadingAnchor {id} {title} /></span>
 	</h2>
-	<div class="mt-4">{@render children?.()}</div>
+	<div class="mt-4 space-y-4">{@render children?.()}</div>
 </section>
