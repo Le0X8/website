@@ -1,5 +1,6 @@
 <script lang="ts">
 	import BuildingComplex from '@lucide/svelte/icons/building-complex';
+	import Globe from '@lucide/svelte/icons/globe';
 	import GraduationCap from '@lucide/svelte/icons/graduation-cap';
 	import { siGithub, siMatrix, siTelegram } from 'simple-icons';
 	import { siLinkedin } from '#lib/icons.ts';
@@ -76,7 +77,14 @@
 
 	<div class="item divider border-t border-zinc-50/20"></div>
 
-	<ul class="md:text-lg">
+	<ul class="md:text-lg print:text-lg">
+		<!-- Only useful on paper. -->
+		<li class="item contact social hidden print:block" style:--index={-1}>
+			<IconLink href="https://les.in.ski">
+				{#snippet icon()}<Globe class="size-5 shrink-0" aria-hidden="true" />{/snippet}
+				https://les.in.ski
+			</IconLink>
+		</li>
 		<li class="item contact" style:--index={0}>
 			<EmailLink />
 		</li>
@@ -95,14 +103,19 @@
 	/*
 	 * Every element has a position in the card (--x0, --y0) and one in the docked panel (--x1, --y1).
 	 * --p moves all of them between the two. The defaults are for small screens, where the panel
-	 * docks as a top bar.
+	 * docks as a top bar, and the card is vertical.
 	 */
 	.panel {
 		--text-opacity: clamp(0, (var(--clarity) - 0.25) / 0.75, 1);
-		--card-width: min(100vw - 1rem, 26rem);
-		--card-height: 16rem;
-		--card-photo: min(7rem, 27vw);
-		--card-text: calc(var(--card-photo) + 2rem);
+		--card-width: min(100vw - 2rem, 22rem);
+		--card-padding: 1.25rem;
+		--card-photo: calc(var(--card-width) - 2 * var(--card-padding));
+		/* Leaves room for the text below the photo and for the link below the card. */
+		--card-photo-height: clamp(7rem, 100svh - 26.25rem, var(--card-photo));
+		--card-height: calc(var(--card-photo-height) + 16.25rem);
+		/* Top left corner of the text. */
+		--card-text: var(--card-padding);
+		--card-text-top: calc(var(--card-photo-height) + 2rem);
 		--dock-width: 100%;
 		--dock-height: 4.5rem;
 
@@ -140,12 +153,12 @@
 	}
 
 	.photo {
-		--x0: 1rem;
-		--y0: 1rem;
+		--x0: var(--card-padding);
+		--y0: var(--card-padding);
 		--x1: 0.75rem;
 		--y1: 0.75rem;
 		--width0: var(--card-photo);
-		--height0: 14rem;
+		--height0: var(--card-photo-height);
 		--size1: 3rem;
 
 		width: calc(var(--width0) * (1 - var(--p)) + var(--size1) * var(--p));
@@ -155,10 +168,10 @@
 
 	.name {
 		--x0: var(--card-text);
-		--y0: 0.75rem;
+		--y0: var(--card-text-top);
 		--x1: 4.5rem;
 		--y1: 0.5rem;
-		--font0: min(1.7rem, 7vw);
+		--font0: 2.125rem;
 		--font1: 1.375rem;
 
 		line-height: 1.3;
@@ -176,14 +189,13 @@
 	/* The card has a bio, the sidebar lists the roles instead. The top bar has room for neither. */
 	.bio {
 		--x0: var(--card-text);
-		--y0: 4.5rem;
+		--y0: calc(var(--card-text-top) + 4.5rem);
 		--x1: 1.25rem;
 		--y1: 5rem;
 
-		/* Keeps every line unwrapped down to 320px wide screens. */
-		font-size: min(1rem, 3.7vw);
+		font-size: 1.0625rem;
 		line-height: 1.75rem;
-		width: calc(var(--card-width) - var(--card-text) - 1rem);
+		width: calc(var(--card-width) - var(--card-text) - var(--card-padding));
 		opacity: calc((1 - 2 * var(--p)) * var(--text-opacity));
 	}
 
@@ -203,11 +215,11 @@
 
 	.divider {
 		--x0: var(--card-text);
-		--y0: 10.625rem;
+		--y0: calc(var(--card-text-top) + 10.5rem);
 		--x1: 1.25rem;
 		--y1: 5rem;
 
-		width: calc(var(--card-width) - var(--card-text) - 1rem);
+		width: calc(var(--card-width) - var(--card-text) - var(--card-padding));
 		opacity: calc((1 - 2 * var(--p)) * var(--text-opacity));
 	}
 
@@ -219,14 +231,14 @@
 
 	.contact {
 		--x0: var(--card-text);
-		--y0: 11.125rem;
+		--y0: calc(var(--card-text-top) + 11.25rem);
 		--x1: calc(100cqw - 9.5rem + var(--index) * 1.875rem);
 		--y1: 2.25rem;
 	}
 
 	.social {
-		--x0: calc(var(--card-text) + (var(--index) - 1) * 2.25rem);
-		--y0: 13.5rem;
+		/* Same line as the email address, aligned to the right edge. */
+		--x0: calc(var(--card-width) - var(--card-padding) - 1.25rem - (4 - var(--index)) * 2rem);
 	}
 
 	.contact :global(.label) {
@@ -240,7 +252,43 @@
 		max-width: 0;
 	}
 
-	@media (width >= 48rem) {
+	/* Phones in landscape are too short for the vertical card, so the photo goes to the side. */
+	@media (height < 34rem) {
+		.panel {
+			--card-width: min(100vw - 1rem, 26rem);
+			--card-padding: 1rem;
+			--card-height: 16rem;
+			--card-photo: min(7rem, 27vw);
+			--card-photo-height: 14rem;
+			--card-text: calc(var(--card-photo) + 2rem);
+			--card-text-top: 0.75rem;
+		}
+
+		.name {
+			--font0: min(1.7rem, 7vw);
+		}
+
+		.bio {
+			--y0: 4.5rem;
+
+			font-size: min(1rem, 3.7vw);
+		}
+
+		.divider {
+			--y0: 10.625rem;
+		}
+
+		.contact {
+			--y0: 11.125rem;
+		}
+
+		.social {
+			--x0: calc(var(--card-text) + (var(--index) - 1) * 2.25rem);
+			--y0: 13.5rem;
+		}
+	}
+
+	@media (width >= 48rem), print {
 		.panel {
 			--card-width: min(100vw - 2rem, 44rem);
 			--card-height: 19rem;
@@ -303,7 +351,7 @@
 		.contact {
 			--y0: 15.25rem;
 			--x1: 2rem;
-			--y1: calc(var(--dock-photo) + 13rem + var(--index) * 2rem);
+			--y1: calc(var(--dock-photo) + 13rem + (var(--index) + var(--index-offset, 0)) * 2rem);
 		}
 
 		/* Same line as the email address, aligned to the right edge. */
@@ -320,6 +368,22 @@
 		.social :global(.label) {
 			opacity: var(--p);
 			max-width: calc(16rem * var(--p));
+		}
+	}
+
+	/* Paper always gets the sidebar. The website comes first, which moves the other links down. */
+	@media print {
+		.panel {
+			--p: 1 !important;
+			--clarity: 1 !important;
+			--index-offset: 1;
+			--dock-photo: 18rem;
+
+			position: absolute;
+		}
+
+		.morphing .item {
+			filter: none !important;
 		}
 	}
 </style>

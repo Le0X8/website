@@ -17,10 +17,10 @@
 </svelte:head>
 
 <!-- The gradient stays in place while the noise scrolls with the page. -->
-<div class="fixed inset-0 -z-10 bg-linear-to-br from-zinc-950 to-zinc-900"></div>
+<div class="fixed inset-0 -z-10 bg-linear-to-br from-zinc-950 to-zinc-900 print:hidden"></div>
 
 <div
-	class="min-h-screen w-full bg-[url(/noise.png)] bg-size-[256px_256px] font-serif text-zinc-200 bg-blend-overlay"
+	class="min-h-screen w-full bg-[url(/noise.png)] bg-size-[256px_256px] font-serif text-zinc-200 bg-blend-overlay print:min-h-0 print:bg-none print:text-zinc-900"
 >
 	{#if root}
 		{@render children()}

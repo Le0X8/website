@@ -7,8 +7,16 @@
 	--font-mono: 'Cascadia Code Variable', 'Cascadia Code', monospace;
 }
 
+@media print {
+	html {
+		/* Browsers drop background colors otherwise. */
+		print-color-adjust: exact;
+	}
+}
+
+/* Set by the home page after the first input, so that loading or reloading a link just jumps there. */
 @media (prefers-reduced-motion: no-preference) {
-	html:has(#resume) {
+	html[data-smooth-scroll] {
 		scroll-behavior: smooth;
 	}
 }
