@@ -1,7 +1,8 @@
 <script lang="ts">
 	import './layout.css';
+	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import favicon from '#lib/assets/favicon.svg';
-	import FooterLink from '#lib/components/FooterLink.svelte';
+	import Footer from '#lib/components/Footer.svelte';
 	import type { LayoutProps } from './$types';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -19,37 +20,32 @@
 	<div
 		class={['min-h-screen w-full', 'bg-[url(/noise.png)] bg-size-[256px_256px] bg-blend-overlay']}
 	>
-		<main class={['flex flex-col', 'gap-8', 'max-w-240', 'mx-auto', 'px-4', 'pt-60']}>
-			{#if root}
-				{@render children()}
-			{:else}
+		{#if root}
+			{@render children()}
+		{:else}
+			<main class="mx-auto flex min-h-svh max-w-240 flex-col gap-8 px-4 pt-16">
 				<article
 					class={[
+						'grow',
 						'[&_a]:hover:underline',
 						'[&_h1]:text-5xl [&_h1]:font-semibold',
 						'[&_h2]:text-2xl [&_h2]:font-semibold',
 						'[&_p]:my-4',
-						'[&_img]:my-4 [&_img]:rounded-lg'
+						'[&_img]:my-4'
 					]}
 				>
-					<a href={resolve('/')} class={['block', 'mb-4']}>
-						<span class={['text-2xl']}>Leonard Lesinski</span>
-						<span class={['float-right', 'text-zinc-500']}>&larr; back to home</span>
+					<a href={resolve('/')} class="mb-4 flex flex-wrap items-center justify-between gap-x-8">
+						<span class="text-2xl">Leonard Lesinski</span>
+						<span class="flex items-center gap-1 text-zinc-400">
+							<ArrowLeft class="size-4" aria-hidden="true" /> back to home
+						</span>
 					</a>
 
 					{@render children()}
 				</article>
-			{/if}
 
-			<footer>
-				<p>
-					<span class={['float-left']}>(c) 2021-2027 Leonard Lesinski</span>
-					<span class={['float-right', 'text-zinc-500']}>
-						<FooterLink href={resolve('/legal/imprint')}>Imprint</FooterLink> |
-						<FooterLink href={resolve('/legal/privacy')}>Privacy Policy</FooterLink>
-					</span>
-				</p>
-			</footer>
-		</main>
+				<Footer />
+			</main>
+		{/if}
 	</div>
 </div>

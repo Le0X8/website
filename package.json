@@ -20,6 +20,7 @@
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
+		"@lucide/svelte": "^1.96.0",
 		"@mdsvex/plugin-anchors": "^0.1.0",
 		"@mdsvex/plugin-callouts": "^0.1.0",
 		"@mdsvex/plugin-citations": "^0.1.0",
@@ -53,6 +54,7 @@
 		"prettier": "^3.10.1",
 		"prettier-plugin-svelte": "^4.1.1",
 		"prettier-plugin-tailwindcss": "^0.8.1",
+		"simple-icons": "^16.42.0",
 		"svelte": "^5.57.3",
 		"svelte-check": "^4.7.8",
 		"tailwindcss": "^4.3.5",

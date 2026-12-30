@@ -6,3 +6,9 @@
 	--font-serif: 'Crimson Pro Variable', 'Crimson Pro', 'Noto Serif', serif;
 	--font-mono: 'Cascadia Code Variable', 'Cascadia Code', monospace;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+	html:has(#resume) {
+		scroll-behavior: smooth;
+	}
+}
