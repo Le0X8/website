@@ -3,9 +3,13 @@
 @import '@fontsource-variable/cascadia-code';
 
 /* The profile docks as a sidebar here, and as a top bar everywhere else. */
-@custom-variant side (@media (width >= 48rem), print);
+@custom-variant side {
+	@media (width >= 48rem), print {
+		@slot;
+	}
+}
 /* Phones in landscape. */
-@custom-variant short (@media (width < 48rem) and (height < 34rem));
+@custom-variant short (@media screen and (width < 48rem) and (height < 34rem));
 
 @theme {
 	--font-serif: 'Crimson Pro Variable', 'Crimson Pro', 'Noto Serif', serif;
