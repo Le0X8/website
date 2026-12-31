@@ -1,83 +1,62 @@
 <script lang="ts">
 	import './layout.css';
-	import favicon from '$lib/assets/favicon.svg';
-	import { ModeWatcher } from 'mode-watcher';
-	import * as NavigationMenu from '$ui/navigation-menu';
+	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
+	import favicon from '#lib/assets/favicon.svg';
+	import Footer from '#lib/components/Footer.svelte';
+	import { language } from '#lib/language.ts';
+	import { name } from '#lib/profile.ts';
+	import type { LayoutProps } from './$types';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { SiGithub } from '@icons-pack/svelte-simple-icons';
 
-	let root = $derived(page.url.pathname === '/');
-	let { children } = $props();
+	// The home page and the error page bring their own layout.
+	let bare = $derived(page.url.pathname === '/' || page.error !== null);
+
+	let { children }: LayoutProps = $props();
+
+	$effect(() => {
+		document.documentElement.lang = language(page.url.pathname);
+	});
 </script>
 
-<svelte:head><link rel="icon" href={favicon} /></svelte:head>
+<svelte:head>
+	<link rel="icon" href={favicon} type="image/svg+xml" />
+	<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+</svelte:head>
 
-<ModeWatcher />
+<!-- The gradient stays in place while the noise scrolls with the page. -->
+<div class="fixed inset-0 -z-10 bg-linear-to-br from-zinc-950 to-zinc-900 print:hidden"></div>
 
-{#if !root}
-	<NavigationMenu.Root
-		class={[
-			'fixed',
-			'top-2',
-			'left-2',
-			'border',
-			'border-border',
-			'w-[calc(100%-1rem)]',
-			'max-w-none',
-			'h-12',
-			'rounded-lg',
-			'p-1',
-			'px-3',
-			'bg-card',
-			'text-card-foreground',
-			'justify-between'
-		]}
-	>
-		<div class={['w-fit', 'lg:basis-1/4', 'font-heading']}>
-			<a
-				href={resolve('/')}
-				class={['flex', 'flex-col', 'justify-center', 'items-end', 'w-fit', 'group']}
+<div
+	class="min-h-screen w-full bg-[url(/noise.png)] bg-size-[128px_128px] font-serif text-zinc-200 bg-blend-overlay print:min-h-0 print:bg-none print:text-zinc-900"
+>
+	{#if bare}
+		{@render children()}
+	{:else}
+		<main class="mx-auto flex min-h-svh max-w-240 flex-col gap-8 px-4 pt-16">
+			<article
+				class={[
+					'grow',
+					'[&_a]:hover:underline',
+					'[&_h1]:text-5xl [&_h1]:font-semibold',
+					'[&_h2]:mt-8 [&_h2]:text-2xl [&_h2]:font-semibold',
+					'[&_p]:my-4',
+					'[&_ul]:my-4 [&_ul]:list-disc [&_ul]:pl-6',
+					'[&_li_a]:underline [&_p_a]:underline',
+					'[&_img]:my-4'
+				]}
 			>
-				<span
-					class={[
-						'text-lg',
-						'leading-6',
-						'font-bold',
-						'underline',
-						'decoration-transparent',
-						'group-hover:decoration-inherit',
-						'transition-all',
-						'duration-300',
-						'ease-in-out'
-					]}>Leonard Lesinski</span
-				>
-				<span
-					class={[
-						'text-xs',
-						'leading-3',
-						'text-muted-foreground',
-						'group-hover:text-primary',
-						'transition-all',
-						'duration-300',
-						'ease-in-out'
-					]}>lesinski.cc</span
-				>
-			</a>
-		</div>
-		<div class={['basis-1/2', 'hidden', 'lg:block']}>
-			<NavigationMenu.List>
-				<NavigationMenu.Item>
-					<NavigationMenu.Link href="/">Home</NavigationMenu.Link>
-				</NavigationMenu.Item>
-			</NavigationMenu.List>
-		</div>
-		<div class={['basis-1/4', 'hidden', 'sm:flex', 'justify-end']}>
-			<SiGithub />
-		</div>
-	</NavigationMenu.Root>
-{/if}
+				<a href={resolve('/')} class="mb-4 flex flex-wrap items-center justify-between gap-x-8">
+					<span class="text-2xl">{name}</span>
+					<span lang="en-US" class="flex items-center gap-1 text-zinc-400">
+						<ArrowLeft class="size-4" aria-hidden="true" /> back to home
+					</span>
+				</a>
 
-<main class={[!root && 'pt-16']}>
-	{@render children()}
-</main>
+				{@render children()}
+			</article>
+
+			<Footer />
+		</main>
+	{/if}
+</div>

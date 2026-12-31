@@ -1,16 +1,20 @@
 {
-	"extends": "./.svelte-kit/tsconfig.json",
+	"extends": "$app/tsconfig",
 	"compilerOptions": {
-		"rewriteRelativeImportExtensions": true,
-		"allowJs": true,
-		"checkJs": true,
-		"esModuleInterop": true,
-		"forceConsistentCasingInFileNames": true,
-		"resolveJsonModule": true,
-		"skipLibCheck": true,
-		"sourceMap": true,
 		"strict": true,
-		"moduleResolution": "bundler",
-		"types": ["./worker-configuration.d.ts"]
-	}
+		// The generated worker types import the bundled worker; do not type-check build output.
+		"checkJs": false,
+		"types": ["$app/types", "node", "./worker-configuration.d.ts"]
+	},
+	// Dot-directories are skipped by "src", so `.well-known` has to be listed explicitly.
+	"include": [
+		"src",
+		"scripts",
+		"tests",
+		"playwright.config.ts",
+		"src/routes/.well-known/**/*",
+		"vite.config.ts",
+		"prettier.config.js",
+		"eslint.config.js"
+	]
 }

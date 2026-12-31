@@ -1,339 +1,131 @@
 <script lang="ts">
-	import ProjectCard from '$c/ProjectCard.svelte';
-	import ButtonGroup from '$c/ui/button-group/button-group.svelte';
-	import { Button } from '$ui/button';
-	import {
-		SiCloudflarepages,
-		SiDiscorddotjs,
-		SiGithub,
-		SiHtml5,
-		SiInstagram,
-		SiJavascript,
-		SiMarkdown,
-		SiMastodon,
-		SiNodedotjs,
-		SiRust,
-		SiSqlite,
-		SiStripe,
-		SiSvelte,
-		SiTailwindcss,
-		SiTelegram,
-		SiTypescript,
-		SiVite,
-		SiX
-	} from '@icons-pack/svelte-simple-icons';
-	import { BookMarked, ChevronRight, Clock, Mail, MapPin } from '@lucide/svelte';
-	import { resolve } from '$app/paths';
+	import BuildingComplex from '@lucide/svelte/icons/building-complex';
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
+	import CodeXml from '@lucide/svelte/icons/code-xml';
+	import FolderGit from '@lucide/svelte/icons/folder-git-2';
+	import GraduationCap from '@lucide/svelte/icons/graduation-cap';
+	import Bike from '@lucide/svelte/icons/bike';
+	import Footer from '#lib/components/Footer.svelte';
+	import ProfilePanel from '#lib/components/ProfilePanel.svelte';
+	import ResumeEntry from '#lib/components/ResumeEntry.svelte';
+	import ResumeSection from '#lib/components/ResumeSection.svelte';
+	import ResumeTimeline from '#lib/components/ResumeTimeline.svelte';
+	import Seo from '#lib/components/Seo.svelte';
+	import TagList from '#lib/components/TagList.svelte';
+	import { createMorph } from '#lib/morph.svelte.ts';
+	import { education, experience, hobbies, projects, skills } from '#lib/resume.ts';
+	import printStyles from './print.css?url';
 
-	let time = $state(new Date());
-
-	$effect(() => {
-		const interval = setInterval(() => {
-			time = new Date();
-		}, 1000);
-
-		return () => clearInterval(interval);
-	});
-
-	function isDst(date: Date): boolean {
-		const jan = new Date(date.getFullYear(), 0, 1).getTimezoneOffset();
-		const jul = new Date(date.getFullYear(), 6, 1).getTimezoneOffset();
-		const standardOffset = Math.max(jan, jul);
-		return date.getTimezoneOffset() < standardOffset;
-	}
-
-	let timezone = $derived(isDst(time) ? 'CEST' : 'CET');
-
-	let mail = $state('');
-
-	$effect(() => {
-		// btoa(btoa(btoa('<EMAIL>'))).split('').map((chr, i) => i.toString(36)+chr).sort((a, b) => Math.random() - 0.5).join('+');
-		const email =
-			'jK+0W+2t+3k+10a+1W+hl+yh+xk+wT+gU+zW+7t+13u+6R+52+iV+ke+4V+ll+11k+121+15n+aR+16c+8S+bS+9n+cb+17=+ns+14U+md+dm+ex+q5+fh+pE+rk+oa+uZ+t0+sV+vY';
-		mail = atob(
-			atob(
-				atob(
-					email
-						.split('+')
-						.sort((a, b) => parseInt(a.slice(0, -1), 36) - parseInt(b.slice(0, -1), 36))
-						.map((e) => e.slice(-1))
-						.join('')
-				)
-			)
-		);
-	});
+	const morph = createMorph();
+	let morphing = $derived(morph.progress > 0 && morph.progress < 1);
 </script>
 
-<div
-	class={[
-		`bg-[url(/background-dark.webp)]`,
-		'w-full',
-		'h-screen',
-		'bg-center',
-		'bg-cover',
-		'flex',
-		'justify-center',
-		'p-4',
-		'md:p-8'
-	]}
->
-	<div
-		class={[
-			'flex',
-			'items-start',
-			'justify-center',
-			'flex-col',
-			'md:flex-row',
-			'bg-card',
-			'text-card-foreground',
-			'border-border',
-			'border',
-			'p-8',
-			'gap-8',
-			'h-fit',
-			'max-w-full'
-		]}
-	>
-		<div>
-			<img
-				src="https://cdn.donald.org/avatars/cb57655b2d27534d7493afe8ad4e965b.webp"
-				alt="Me"
-				class={['size-48']}
-			/>
-		</div>
-		<div
+<Seo />
+
+<svelte:head>
+	<link rel="stylesheet" href={printStyles} media="print" />
+</svelte:head>
+
+<div id="card">
+	<ProfilePanel progress={morph.progress} />
+
+	<nav aria-label="Resume">
+		<a
+			href="#resume"
+			inert={morph.docked}
 			class={[
-				'grow',
-				'md:border-l-2',
-				'border-border',
-				'md:pl-8',
-				'prose',
-				'dark:prose-invert',
-				'prose-zinc',
-				'xl:min-w-240'
+				'hint fixed bottom-6 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center text-zinc-400 hover:text-zinc-200 print:hidden short:bottom-1',
+				{ 'opacity-0': morph.progress === 1 }
 			]}
+			style:opacity={morphing ? Math.max(1 - morph.progress * 5, 0) : undefined}
 		>
-			<h1 class={['font-heading', 'text-5xl', 'font-semibold', 'mb-0']}>Leonard Lesinski</h1>
-			<p class={['text-muted-foreground', 'font-semibold', 'mt-0', 'mb-0']}>he/him</p>
-
-			<p class={['mt-4', 'mb-4', 'text-xl']}>Fullstack Software Developer</p>
-
-			<p class={['flex', 'items-center', 'gap-2', 'mb-2', 'mt-0']}>
-				<MapPin class={['size-5']} /> North Rhine-Westphalia, Germany
-			</p>
-			<p class={['flex', 'items-center', 'gap-2', 'mb-2', 'mt-0']}>
-				<BookMarked class={['size-5']} /> Computer Science at TU Dortmund
-			</p>
-			<p class={['flex', 'items-center', 'gap-2', 'mb-2', 'mt-0']}>
-				<Clock class={['size-5']} />
-				<span>
-					{time.toLocaleDateString('en-US', {
-						timeZone: 'Europe/Berlin',
-						hour: '2-digit',
-						minute: '2-digit',
-						day: '2-digit',
-						month: '2-digit',
-						year: 'numeric',
-						hour12: false
-					})}
-					<span class={['text-muted-foreground', 'text-xs']}>{timezone}</span>
-				</span>
-			</p>
-			<p class={['flex', 'items-center', 'gap-2', 'mb-2', 'mt-0']}>
-				<Mail class={['size-5']} />
-				<noscript class={['text-destructive']}>
-					<a href="https://enable-javascript.com/" target="_blank">enable JavaScript</a>
-				</noscript>
-				<a
-					href={mail ? 'mailto:' + mail : null}
-					class={[!mail && ['text-muted-foreground', 'no-underline', 'font-normal']]}
-				>
-					{mail || 'loading...'}
-				</a>
-			</p>
-
-			<div
-				class={[
-					'mt-4',
-					'**:no-underline',
-					'flex',
-					'flex-col',
-					'md:flex-row',
-					'items-center',
-					'gap-1'
-				]}
-			>
-				<Button
-					href={mail ? 'mailto:' + mail : null}
-					disabled={!mail}
-					class={['w-full', 'md:w-fit']}
-				>
-					<ChevronRight />
-					Contact me
-				</Button>
-				<Button href="https://github.com/Le0X8" variant="secondary" class={['w-full', 'md:w-fit']}>
-					<SiGithub />
-					GitHub
-				</Button>
-				<ButtonGroup>
-					<Button href="https://instagram.com/leolesinski" variant="ghost">
-						<SiInstagram />
-					</Button>
-					<Button href="https://x.com/Le0_X8" variant="ghost">
-						<SiX />
-					</Button>
-					<Button href="https://gruene.social/@Le0_X8" variant="ghost">
-						<SiMastodon />
-					</Button>
-					<Button href="https://t.me/Le0_X8" variant="ghost">
-						<SiTelegram />
-					</Button>
-				</ButtonGroup>
-			</div>
-
-			<h2 class={['mt-6', 'mb-4', 'font-heading']}>Projects</h2>
-
-			<div class={['grid', 'grid-cols-1', 'md:grid-cols-2', 'w-full', 'gap-4', 'mt-4']}>
-				<ProjectCard
-					name="donald.org website"
-					description="rewrite with custom CMS"
-					url="https://donald.org/"
-				>
-					<SiSvelte title="Svelte" />
-					<SiVite title="Vite" />
-					<SiTypescript title="TypeScript" />
-					<SiTailwindcss title="Tailwind CSS" />
-					<SiCloudflarepages title="Cloudflare Pages" />
-					<SiSqlite title="SQLite (Cloudflare D1)" />
-				</ProjectCard>
-
-				<ProjectCard
-					name="Mathetower bot"
-					description="Discord bot with lots of features for a server with friends"
-					url="https://github.com/Le0X8/mathetower-bot"
-				>
-					<SiTypescript title="TypeScript" />
-					<SiDiscorddotjs title="Discord.js" />
-					<SiRust title="Rust" />
-					<SiNodedotjs title="Node.js" />
-				</ProjectCard>
-
-				<ProjectCard
-					name="dh library"
-					description="binary data parsing library for Rust I/O streams"
-					url="https://crates.io/crates/dh"
-				>
-					<SiRust title="Rust" />
-				</ProjectCard>
-
-				<ProjectCard
-					name="abi25.party website"
-					description="online ticket shop for a graduation party"
-					url="https://abi25.pages.dev/"
-				>
-					<SiSvelte title="Svelte" />
-					<SiVite title="Vite" />
-					<SiTypescript title="TypeScript" />
-					<SiStripe title="Stripe Payments API" />
-					<SiTailwindcss title="Tailwind CSS" />
-					<SiCloudflarepages title="Cloudflare Pages" />
-				</ProjectCard>
-			</div>
-			<a
-				href="https://github.com/Le0X8?tab=repositories"
-				class={['text-right', 'w-full', 'block', 'no-underline', 'text-sm', 'py-2', 'px-1']}
-			>
-				...more on my GitHub!
-			</a>
-
-			<h2 class={['mt-0', 'mb-4', 'font-heading']}>Open Source Contributions</h2>
-			<div
-				class={[
-					'grid',
-					'grid-cols-1',
-					'md:grid-cols-2',
-					'xl:grid-cols-3',
-					'w-full',
-					'gap-4',
-					'mt-4'
-				]}
-			>
-				<ProjectCard
-					author="@marcrobledo"
-					name="acnl-editor"
-					description="Animal Crossing: New Leaf savegame editor"
-					url="https://github.com/marcrobledo/acnl-editor/pull/106"
-				>
-					<SiHtml5 title="HTML5" />
-					<SiJavascript title="JavaScript" />
-				</ProjectCard>
-				<ProjectCard
-					author="@mbrobbel"
-					name="rustfmt-check"
-					description="GitHub Action to format Rust code"
-					url="https://github.com/mbrobbel/rustfmt-check/pull/1052/changes"
-				>
-					<SiTypescript title="TypeScript" />
-					<SiMarkdown title="Markdown" />
-				</ProjectCard>
-				<ProjectCard
-					author="@adamgauthier"
-					name="TaylorBot"
-					description="multi-purpose Discord bot"
-					url="https://github.com/adamgauthier/TaylorBot/pull/5"
-				>
-					C#
-				</ProjectCard>
-				<ProjectCard
-					author="@Fechin"
-					name="reference"
-					description="cheat sheets for developers"
-					url="https://github.com/Fechin/reference/pull/711"
-				>
-					<SiMarkdown title="Markdown" />
-				</ProjectCard>
-				<ProjectCard
-					author="@huntabyte"
-					name="shadcn-svelte"
-					description="component library for Svelte"
-					url="https://github.com/huntabyte/shadcn-svelte/pull/2228"
-				>
-					<SiSvelte title="Svelte" />
-					<SiMarkdown title="Markdown" />
-				</ProjectCard>
-				<ProjectCard
-					author="@slint-ui"
-					name="slint"
-					description="GUI framework for Rust and C++"
-					url="https://github.com/slint-ui/slint/pull/7210"
-				>
-					<SiMarkdown title="Markdown" />
-				</ProjectCard>
-			</div>
-			<a
-				href="https://github.com/search?q=author%3ALe0X8&type=pullrequests"
-				class={['text-right', 'w-full', 'block', 'no-underline', 'text-sm', 'py-2', 'px-1']}
-			>
-				view all on GitHub
-			</a>
-
-			<p class={['text-right', 'mb-8', 'border-y', 'border-border', 'pt-4', 'pb-3', 'px-4']}>
-				<span class={['text-sm', 'flex', 'flex-col', 'gap-1', 'mb-2']}>
-					<span class={['text-xs']}
-						>built with &lt;3 using SvelteKit and hosted on Cloudflare Workers</span
-					>
-					<span>&copy; 2021-{time.getFullYear()} Leonard Lesinski</span>
-				</span>
-				<a href={resolve('/imprint')} class={['no-underline']}>Imprint</a>
-				&bull;
-				<a href={resolve('/privacy')} class={['no-underline']}>Privacy Policy</a>
-			</p>
-			<a
-				href="https://www.pexels.com/photo/canion-mountains-on-night-sky-2098428/"
-				class={['text-right', 'w-full', 'block', 'no-underline', 'text-xs', 'font-light']}
-			>
-				Background image by Eberhard Grossgasteiger from Pexels
-			</a>
-		</div>
-	</div>
+			resume
+			<ChevronDown class="size-6" aria-hidden="true" />
+		</a>
+	</nav>
 </div>
+
+<div
+	id="content"
+	class={[
+		'relative pt-[80px] side:pl-88',
+		{ 'pointer-events-none': !morph.docked, 'opacity-0': morph.progress === 0 }
+	]}
+	style:opacity={morphing ? Math.max(morph.progress * 2 - 1, 0) : undefined}
+	style:filter={morphing ? `blur(${(1 - morph.progress) * 16}px)` : undefined}
+	onfocusin={() => morph.reveal()}
+>
+	<main
+		id="resume"
+		class="mx-auto flex min-h-svh max-w-240 flex-col gap-12 px-4 pt-28 md:px-12 md:pt-20 print:min-h-0 print:gap-6 print:px-6 print:pt-8"
+	>
+		<ResumeSection id="experience" title="Experience">
+			{#snippet icon()}<BuildingComplex class="size-7" aria-hidden="true" />{/snippet}
+			<ResumeTimeline entries={experience} />
+		</ResumeSection>
+
+		<ResumeSection id="education" title="Education">
+			{#snippet icon()}<GraduationCap class="size-7" aria-hidden="true" />{/snippet}
+			{#each education as entry (entry.id)}<ResumeEntry {...entry} />{/each}
+		</ResumeSection>
+
+		<ResumeSection id="projects" title="Projects">
+			{#snippet icon()}<FolderGit class="size-7" aria-hidden="true" />{/snippet}
+			<div
+				class="grid gap-4 xl:grid-cols-2 print:grid-cols-2 print:gap-2 xl:[&>:last-child:nth-child(odd)]:col-span-2 print:[&>:last-child:nth-child(odd)]:col-span-2"
+			>
+				{#each projects as entry (entry.id)}<ResumeEntry {...entry} />{/each}
+			</div>
+		</ResumeSection>
+
+		<ResumeSection id="skills" title="Skills">
+			{#snippet icon()}<CodeXml class="size-7" aria-hidden="true" />{/snippet}
+			<dl class="space-y-3 print:space-y-1">
+				{#each skills as { group, tags } (group)}
+					<div class="flex flex-col gap-x-4 gap-y-1 sm:flex-row print:flex-row">
+						<dt
+							class="w-28 shrink-0 text-lg/7 text-zinc-400 print:w-20 print:text-base print:text-zinc-600"
+						>
+							{group}
+						</dt>
+						<dd><TagList {tags} /></dd>
+					</div>
+				{/each}
+			</dl>
+		</ResumeSection>
+
+		<ResumeSection id="hobbies" title="Hobbies">
+			{#snippet icon()}<Bike class="size-7" aria-hidden="true" />{/snippet}
+			<TagList tags={hobbies} />
+		</ResumeSection>
+
+		<div class="mt-auto print:hidden"><Footer /></div>
+	</main>
+</div>
+
+<style>
+	:global(html[data-resume]) .hint {
+		visibility: hidden;
+	}
+
+	:global(html[data-resume='linked']) #content {
+		opacity: 1;
+	}
+
+	/* Without JS, the card and the resume are simply stacked. */
+	@media (scripting: none) {
+		#card {
+			position: relative;
+			height: 100svh;
+		}
+
+		.hint {
+			position: absolute;
+		}
+
+		#content {
+			opacity: 1;
+			pointer-events: auto;
+		}
+	}
+</style>

@@ -1,42 +1,35 @@
-# sv
+# les.in.ski
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+My personal website: a business card that turns into a resume when you scroll down.
 
-## Creating a project
+Built with [SvelteKit](https://svelte.dev/docs/kit), [Tailwind CSS](https://tailwindcss.com) and
+[mdsvex](https://mdsvex.pngwn.io), hosted on [Cloudflare Workers](https://workers.cloudflare.com).
 
-If you're seeing this, you've probably already done this step. Congrats!
+## Development
 
-```sh
-# create a new project
-npx sv create my-app
-```
-
-To recreate this project with the same configuration:
+You need Node.js and [pnpm](https://pnpm.io).
 
 ```sh
-# recreate this project
-pnpm dlx sv@0.16.1 create --template minimal --types ts --add prettier eslint tailwindcss="plugins:typography" sveltekit-adapter="adapter:cloudflare+cfTarget:workers" mdsvex --install pnpm ./
+pnpm install
+pnpm dev
 ```
 
-## Developing
+| Command         | What it does                                                               |
+| --------------- | -------------------------------------------------------------------------- |
+| `pnpm build`    | Creates the production build                                               |
+| `pnpm lint`     | Checks formatting and code style                                           |
+| `pnpm check`    | Checks types                                                               |
+| `pnpm test`     | Tests the production build in a browser, so run `pnpm build` first         |
+| `pnpm generate` | Redraws the favicon, touch icon and link preview from `src/lib/profile.ts` |
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+The tests need a browser once: `pnpm exec playwright install chromium`.
 
-```sh
-npm run dev
+## Where to find things
 
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
-
-## Building
-
-To create a production version of your app:
-
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+- `src/lib/profile.ts`: name, job, studies and accounts, used by the card, the resume and the metadata
+- `src/lib/resume.ts`: everything else in the resume. The `id`s are part of public links, so keep them.
+- `src/lib/components/ProfilePanel.svelte`: the card, the sidebar and the morph between them
+- `src/lib/morph.svelte.ts`: decides when to morph, and stops fast scrolling at the top of the resume
+- `src/routes/legal`: imprint and privacy policy. Update the date in the policy when changing it.
+- `vite.config.ts`, `src/hooks.server.ts`, `_headers`: security headers. New external resources,
+  such as embeds, have to be allowed in the Content Security Policy.
