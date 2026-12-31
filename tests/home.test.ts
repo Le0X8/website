@@ -163,6 +163,16 @@ for (const [name, width, scroll] of [
 	});
 }
 
+test('paper gets the sidebar, even if it is as narrow as a phone', async ({ page }) => {
+	await page.setViewportSize({ width: 600, height: 900 });
+	await open(page);
+	await page.emulateMedia({ media: 'print' });
+	const dock = (await page.locator('.dock').boundingBox())!;
+	const main = (await page.locator('main').boundingBox())!;
+	expect(dock.height).toBeGreaterThan(dock.width);
+	expect(main.x).toBeGreaterThanOrEqual(dock.x + dock.width);
+});
+
 test('works without JavaScript', async ({ browser, baseURL }) => {
 	const context = await browser.newContext({ javaScriptEnabled: false });
 	const page = await context.newPage();

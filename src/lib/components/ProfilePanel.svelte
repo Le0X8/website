@@ -191,7 +191,7 @@
 			</h1>
 
 			<div class="flex items-center justify-between side:block">
-				<p class="italic">{pronouns}</p>
+				<p>{pronouns}</p>
 
 				<ul class="mt-4 hidden space-y-1 text-lg whitespace-nowrap side:block">
 					<li class="flex items-center gap-2">
