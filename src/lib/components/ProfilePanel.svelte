@@ -1,12 +1,17 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import BuildingComplex from '@lucide/svelte/icons/building-complex';
 	import Globe from '@lucide/svelte/icons/globe';
 	import GraduationCap from '@lucide/svelte/icons/graduation-cap';
+	import Mail from '@lucide/svelte/icons/mail';
 	import { siGithub, siMatrix, siTelegram } from 'simple-icons';
 	import { siLinkedin } from '#lib/icons.ts';
+	import { accounts, bio, jobLine, name, pronouns, site, studyLine } from '#lib/profile.ts';
+	import type { EmailLink } from '#lib/types.ts';
 	import BrandIcon from './BrandIcon.svelte';
-	import EmailLink from './EmailLink.svelte';
+	import Email from './Email.svelte';
 	import IconLink from './IconLink.svelte';
+	import Photo from './Photo.svelte';
 
 	interface Props {
 		/** 0 = centered business card, 1 = docked sidebar (or top bar on small screens). */
@@ -15,375 +20,277 @@
 
 	let { progress }: Props = $props();
 
-	// 1 at both ends, 0 halfway. The text blurs and fades out while it changes places, which hides
-	// that its paths cross the photo.
-	let clarity = $derived(Math.abs(progress * 2 - 1));
-	let morphing = $derived(progress > 0 && progress < 1);
-
-	const profiles = [
-		{
-			icon: siMatrix,
-			handle: 'leonard:les.in.ski',
-			href: 'https://matrix.to/#/@leonard:les.in.ski'
-		},
-		{ icon: siGithub, handle: 'Le0X8', href: 'https://github.com/Le0X8' },
-		{
-			icon: siLinkedin,
-			handle: 'leonard-lesinski',
-			href: 'https://linkedin.com/in/leonard-lesinski'
-		},
-		{ icon: siTelegram, handle: 'le0_x8', href: 'https://t.me/le0_x8' }
+	const links = [
+		{ icon: siMatrix, ...accounts.matrix },
+		{ icon: siGithub, ...accounts.github },
+		{ icon: siLinkedin, ...accounts.linkedin },
+		{ icon: siTelegram, ...accounts.telegram }
 	];
+
+	/*
+	 * The card and the dock are two ordinary layouts, and only one of them is visible at rest. During
+	 * the morph, a separate box and photo glide between the measured positions of both, while the text
+	 * of one layout blurs out and the text of the other one blurs in.
+	 */
+	let card = $state<HTMLElement>();
+	let cardPhoto = $state<HTMLElement>();
+	let dock = $state<HTMLElement>();
+	let dockPhoto = $state<HTMLElement>();
+
+	let phase = $derived(progress === 0 ? 'card' : progress === 1 ? 'dock' : 'morph');
+
+	let rects = $derived.by(() => {
+		if (phase !== 'morph' || !card || !cardPhoto || !dock || !dockPhoto) return;
+		return {
+			card: card.getBoundingClientRect(),
+			cardPhoto: cardPhoto.getBoundingClientRect(),
+			dock: dock.getBoundingClientRect(),
+			dockPhoto: dockPhoto.getBoundingClientRect()
+		};
+	});
+
+	const mix = (from: DOMRect, to: DOMRect) => {
+		const at = (key: 'x' | 'y' | 'width' | 'height') =>
+			from[key] + (to[key] - from[key]) * progress;
+		return { x: at('x'), y: at('y'), width: at('width'), height: at('height') };
+	};
+	let box = $derived(rects && mix(rects.card, rects.dock));
+	let photo = $derived(rects && mix(rects.cardPhoto, rects.dockPhoto));
+
+	const place = (rect?: { x: number; y: number }) => rect && `translate(${rect.x}px, ${rect.y}px)`;
+
+	// The text is sharp at both ends and gone halfway. It sticks to the corner of the moving box.
+	let clarity = $derived(Math.abs(progress * 2 - 1));
+	const text = (visible: boolean, own?: DOMRect) => {
+		if (!box || !own) return;
+		return {
+			opacity: visible ? Math.max((clarity - 0.25) / 0.75, 0) : 0,
+			filter: `blur(${(1 - clarity) * 10}px)`,
+			transform: place({ x: box.x - own.x, y: box.y - own.y })
+		};
+	};
+	// Hides text that would stick out of the moving box.
+	const clip = (own?: DOMRect) =>
+		box &&
+		own &&
+		`inset(${box.y - own.y}px ${own.right - box.x - box.width}px ${own.bottom - box.y - box.height}px ${box.x - own.x}px)`;
+
+	let cardText = $derived(text(progress < 0.5, rects?.card));
+	let dockText = $derived.by(() => {
+		const style = text(progress > 0.5, rects?.dock);
+		if (!style || !rects || !box || !photo) return;
+		// Next to or below the photo, which is still larger than it will be in the end.
+		const { dock, dockPhoto } = rects;
+		const beside = dock.width > dock.height;
+		style.transform = place({
+			x: beside ? photo.x + photo.width - dockPhoto.right : box.x - dock.x,
+			y: beside ? box.y - dock.y : photo.y + photo.height - dockPhoto.bottom
+		});
+		return style;
+	});
 </script>
 
 <header
-	class={['panel fixed z-10 text-zinc-50', { morphing }]}
-	style:--p={progress}
-	style:--clarity={clarity}
+	class="pointer-events-none fixed inset-0 z-10 text-zinc-50 print:absolute print:h-[297mm]"
+	data-phase={phase}
 >
-	<div class="absolute inset-0 bg-black/33"></div>
-	<div class="backdrop absolute inset-0 bg-teal-700"></div>
+	<div
+		class="ghost absolute top-0 left-0 bg-black/33"
+		style:width={box && `${box.width}px`}
+		style:height={box && `${box.height}px`}
+		style:transform={place(box)}
+	>
+		<div class="size-full bg-teal-700" style:opacity={rects && Math.min(progress * 1.6, 1)}></div>
+	</div>
 
-	<div class="item photo">
-		<enhanced:img
-			src="#lib/assets/profile.jpg?w=280;560;840"
-			sizes="(width >= 48rem) 288px, 208px"
-			alt=""
-			class="size-full object-cover"
+	<div class="card absolute inset-x-0 top-0 grid h-svh place-items-center">
+		<div
+			bind:this={card}
+			style:clip-path={clip(rects?.card)}
+			class="surface pointer-events-auto flex max-h-[calc(100svh-10rem)] w-[min(100vw-2rem,22rem)] flex-col gap-4 bg-black/33 p-5 side:max-h-none side:w-[min(100vw-2rem,44rem)] side:flex-row side:gap-8 side:p-8 short:max-h-none short:w-[min(100vw-1rem,26rem)] short:flex-row short:p-4"
+		>
+			<div
+				bind:this={cardPhoto}
+				class="photo relative aspect-square min-h-28 w-full side:size-60 side:shrink-0 short:aspect-auto short:w-28 short:shrink-0"
+			>
+				<Photo />
+			</div>
+
+			<div
+				class="flex min-w-0 shrink-0 flex-col side:shrink side:grow short:grow"
+				style:opacity={cardText?.opacity}
+				style:filter={cardText?.filter}
+				style:transform={cardText?.transform}
+			>
+				<h1
+					class="-mt-1 text-[2.125rem]/[1.3] font-semibold whitespace-nowrap side:-mt-2 side:text-[2.75rem]/[1.3] short:text-3xl"
+				>
+					{name}
+				</h1>
+				<p class="text-zinc-400">{pronouns}</p>
+
+				<ul class="mt-2 text-[1.0625rem]/7 whitespace-nowrap side:mt-4 side:text-lg/7">
+					{#each bio as item (item)}
+						<li class="flex gap-2 before:content-['–']">{item}</li>
+					{/each}
+				</ul>
+
+				<div
+					class="mt-3 flex items-center justify-between border-t border-zinc-50/20 pt-2 side:mt-auto side:pt-4 side:text-lg"
+				>
+					<Email>
+						{#snippet children({ href, text }: EmailLink)}
+							<a {href} rel="external" class="py-1 whitespace-nowrap hover:underline">
+								{@render text()}
+							</a>
+						{/snippet}
+					</Email>
+					<ul class="-mr-1.5 flex side:-mr-2">
+						{#each links as { icon: brand, href } (href)}
+							<li>
+								<IconLink {href} class="size-8 justify-center side:size-9">
+									{#snippet icon()}<BrandIcon icon={brand} />{/snippet}
+								</IconLink>
+							</li>
+						{/each}
+					</ul>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	{#snippet dockLink(href: string | undefined, icon: Snippet, label: Snippet)}
+		<IconLink
+			{href}
+			{icon}
+			class="h-10 w-[min(2.5rem,11.25vw)] justify-center side:h-8 side:w-auto side:justify-start side:gap-2"
+			children={label}
 		/>
+	{/snippet}
+
+	<div
+		bind:this={dock}
+		style:clip-path={clip(rects?.dock)}
+		class="dock surface pointer-events-auto absolute inset-x-0 top-0 flex h-20 items-center gap-3 bg-teal-700 px-3 side:right-auto side:bottom-0 side:h-auto side:w-88 side:flex-col side:items-stretch side:gap-5 side:p-8"
+	>
+		<div
+			bind:this={dockPhoto}
+			class="photo relative size-14 shrink-0 side:aspect-square side:h-auto side:min-h-20 side:w-full side:shrink"
+		>
+			<Photo />
+		</div>
+
+		<div
+			class="shrink-0 grow basis-0 side:grow-0 side:basis-auto"
+			style:opacity={dockText?.opacity}
+			style:filter={dockText?.filter}
+			style:transform={dockText?.transform}
+		>
+			<h1 class="text-[1.375rem]/[1.2] font-semibold whitespace-nowrap side:text-[2.125rem]/[1.3]">
+				{name}
+			</h1>
+
+			<div class="flex items-center justify-between side:block">
+				<p class="italic">{pronouns}</p>
+
+				<ul class="mt-4 hidden space-y-1 text-lg whitespace-nowrap side:block">
+					<li class="flex items-center gap-2">
+						<GraduationCap class="size-5 shrink-0" aria-hidden="true" />{studyLine}
+					</li>
+					<li class="flex items-center gap-2">
+						<BuildingComplex class="size-5 shrink-0" aria-hidden="true" />{jobLine}
+					</li>
+				</ul>
+
+				<ul
+					class="-mr-2.5 flex side:mt-3 side:mr-0 side:block side:border-t side:border-zinc-50/20 side:pt-2 side:text-lg"
+				>
+					<!-- Only useful on paper. -->
+					<li class="hidden print:block">
+						{#snippet globe()}<Globe class="size-5 shrink-0" aria-hidden="true" />{/snippet}
+						{#snippet address()}{site}{/snippet}
+						{@render dockLink(site, globe, address)}
+					</li>
+					<li>
+						<Email>
+							{#snippet children({ href, text }: EmailLink)}
+								{#snippet mail()}<Mail class="size-5 shrink-0" aria-hidden="true" />{/snippet}
+								{@render dockLink(href, mail, text)}
+							{/snippet}
+						</Email>
+					</li>
+					{#each links as { icon: brand, href, handle } (href)}
+						<li>
+							{#snippet logo()}<BrandIcon icon={brand} />{/snippet}
+							{#snippet label()}{handle}{/snippet}
+							{@render dockLink(href, logo, label)}
+						</li>
+					{/each}
+				</ul>
+			</div>
+		</div>
 	</div>
 
-	<div class="item name whitespace-nowrap">
-		<h1 class="font-semibold">Leonard Lesinski</h1>
-		<p class="pronouns">he/him</p>
+	<div
+		class="ghost absolute top-0 left-0"
+		style:width={photo && `${photo.width}px`}
+		style:height={photo && `${photo.height}px`}
+		style:transform={place(photo)}
+	>
+		<Photo />
 	</div>
-
-	<ul class="item bio whitespace-nowrap">
-		<li>studying Computer Science</li>
-		<li>Network Administrator at Knipp</li>
-		<li>self-hoster</li>
-	</ul>
-
-	<ul class="item roles space-y-1 text-lg">
-		<li class="flex gap-2">
-			<GraduationCap class="mt-1 size-5 shrink-0" aria-hidden="true" />
-			<span class="text-balance">Computer Science at TU Dortmund</span>
-		</li>
-		<li class="flex gap-2">
-			<BuildingComplex class="mt-1 size-5 shrink-0" aria-hidden="true" />
-			<span class="text-balance">Network Administrator at Knipp</span>
-		</li>
-	</ul>
-
-	<div class="item divider border-t border-zinc-50/20"></div>
-
-	<ul class="md:text-lg print:text-lg">
-		<!-- Only useful on paper. -->
-		<li class="item contact social hidden print:block" style:--index={-1}>
-			<IconLink href="https://les.in.ski">
-				{#snippet icon()}<Globe class="size-5 shrink-0" aria-hidden="true" />{/snippet}
-				https://les.in.ski
-			</IconLink>
-		</li>
-		<li class="item contact" style:--index={0}>
-			<EmailLink />
-		</li>
-		{#each profiles as { icon: brand, handle, href }, i (href)}
-			<li class="item contact social" style:--index={i + 1}>
-				<IconLink {href}>
-					{#snippet icon()}<BrandIcon icon={brand} />{/snippet}
-					{handle}
-				</IconLink>
-			</li>
-		{/each}
-	</ul>
 </header>
 
 <style>
-	/*
-	 * Every element has a position in the card (--x0, --y0) and one in the docked panel (--x1, --y1).
-	 * --p moves all of them between the two. The defaults are for small screens, where the panel
-	 * docks as a top bar, and the card is vertical.
-	 */
-	.panel {
-		--text-opacity: clamp(0, (var(--clarity) - 0.25) / 0.75, 1);
-		--card-width: min(100vw - 2rem, 22rem);
-		--card-padding: 1.25rem;
-		--card-photo: calc(var(--card-width) - 2 * var(--card-padding));
-		/* Leaves room for the text below the photo and for the link below the card. */
-		--card-photo-height: clamp(7rem, 100svh - 26.25rem, var(--card-photo));
-		--card-height: calc(var(--card-photo-height) + 16.25rem);
-		/* Top left corner of the text. */
-		--card-text: var(--card-padding);
-		--card-text-top: calc(var(--card-photo-height) + 2rem);
-		--dock-width: 100%;
-		--dock-height: 4.5rem;
-
-		width: calc((var(--card-width)) * (1 - var(--p)) + var(--dock-width) * var(--p));
-		height: calc(var(--card-height) * (1 - var(--p)) + var(--dock-height) * var(--p));
-		left: calc(50% * (1 - var(--p)));
-		top: calc(50% * (1 - var(--p)));
-		transform: translate(calc(-50% * (1 - var(--p))), calc(-50% * (1 - var(--p))));
-		overflow: hidden;
-		container-type: size;
+	[data-phase='card'] .dock,
+	[data-phase='dock'] .card,
+	:not([data-phase='morph']) > .ghost,
+	[data-phase='morph'] .photo {
+		visibility: hidden;
 	}
 
-	.backdrop {
-		opacity: calc(var(--p) * 1.6);
+	[data-phase='morph'] .surface {
+		background: none;
+		pointer-events: none;
 	}
 
-	.item {
-		position: absolute;
-		left: 0;
-		top: 0;
-		opacity: var(--text-opacity);
-		/* Unlike left and top, transforms aren't rounded to whole pixels, so the text doesn't jitter. */
-		transform: translate(
-			calc(var(--x0) * (1 - var(--p)) + var(--x1) * var(--p)),
-			calc(var(--y0) * (1 - var(--p)) + var(--y1) * var(--p))
-		);
+	/* The inline script in app.html found out that the page starts with the resume. */
+	:global(html[data-resume]) .card {
+		visibility: hidden;
 	}
 
-	.morphing .item {
-		will-change: transform, filter, opacity;
+	:global(html[data-resume]) header .dock {
+		visibility: visible;
 	}
 
-	.morphing .item:not(.photo) {
-		filter: blur(calc((1 - var(--clarity)) * 10px));
-	}
-
-	.photo {
-		--x0: var(--card-padding);
-		--y0: var(--card-padding);
-		--x1: 0.75rem;
-		--y1: 0.75rem;
-		--width0: var(--card-photo);
-		--height0: var(--card-photo-height);
-		--size1: 3rem;
-
-		width: calc(var(--width0) * (1 - var(--p)) + var(--size1) * var(--p));
-		height: calc(var(--height0) * (1 - var(--p)) + var(--size1) * var(--p));
-		opacity: 1;
-	}
-
-	.name {
-		--x0: var(--card-text);
-		--y0: var(--card-text-top);
-		--x1: 4.5rem;
-		--y1: 0.5rem;
-		--font0: 2.125rem;
-		--font1: 1.375rem;
-
-		line-height: 1.3;
-	}
-
-	.name h1 {
-		font-size: calc(var(--font0) * (1 - var(--p)) + var(--font1) * var(--p));
-	}
-
-	/* Less muted on teal, where the contrast is lower. */
-	.pronouns {
-		opacity: calc(0.65 + 0.2 * var(--p));
-	}
-
-	/* The card has a bio, the sidebar lists the roles instead. The top bar has room for neither. */
-	.bio {
-		--x0: var(--card-text);
-		--y0: calc(var(--card-text-top) + 4.5rem);
-		--x1: 1.25rem;
-		--y1: 5rem;
-
-		font-size: 1.0625rem;
-		line-height: 1.75rem;
-		width: calc(var(--card-width) - var(--card-text) - var(--card-padding));
-		opacity: calc((1 - 2 * var(--p)) * var(--text-opacity));
-	}
-
-	.bio li {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-	}
-
-	.bio li::before {
-		content: '–';
-	}
-
-	.roles {
-		display: none;
-	}
-
-	.divider {
-		--x0: var(--card-text);
-		--y0: calc(var(--card-text-top) + 10.5rem);
-		--x1: 1.25rem;
-		--y1: 5rem;
-
-		width: calc(var(--card-width) - var(--card-text) - var(--card-padding));
-		opacity: calc((1 - 2 * var(--p)) * var(--text-opacity));
-	}
-
-	/* The mail icon only exists in the docked panel. In the card, the address takes its place. */
-	.contact:not(.social) :global(svg) {
-		margin-left: calc(-1.75rem * (1 - var(--p)));
-		opacity: var(--p);
-	}
-
-	.contact {
-		--x0: var(--card-text);
-		--y0: calc(var(--card-text-top) + 11.25rem);
-		--x1: calc(100cqw - 9.5rem + var(--index) * 1.875rem);
-		--y1: 2.25rem;
-	}
-
-	.social {
-		/* Same line as the email address, aligned to the right edge. */
-		--x0: calc(var(--card-width) - var(--card-padding) - 1.25rem - (4 - var(--index)) * 2rem);
-	}
-
-	.contact :global(.label) {
-		opacity: calc(1 - 2 * var(--p));
-		max-width: calc(12rem * (1 - var(--p)));
-		overflow: hidden;
-	}
-
-	.social :global(.label) {
-		opacity: 0;
-		max-width: 0;
-	}
-
-	/* Phones in landscape are too short for the vertical card, so the photo goes to the side. */
-	@media (height < 34rem) {
-		.panel {
-			--card-width: min(100vw - 1rem, 26rem);
-			--card-padding: 1rem;
-			--card-height: 16rem;
-			--card-photo: min(7rem, 27vw);
-			--card-photo-height: 14rem;
-			--card-text: calc(var(--card-photo) + 2rem);
-			--card-text-top: 0.75rem;
-		}
-
-		.name {
-			--font0: min(1.7rem, 7vw);
-		}
-
-		.bio {
-			--y0: 4.5rem;
-
-			font-size: min(1rem, 3.7vw);
-		}
-
-		.divider {
-			--y0: 10.625rem;
-		}
-
-		.contact {
-			--y0: 11.125rem;
-		}
-
-		.social {
-			--x0: calc(var(--card-text) + (var(--index) - 1) * 2.25rem);
-			--y0: 13.5rem;
-		}
-	}
-
-	@media (width >= 48rem), print {
-		.panel {
-			--card-width: min(100vw - 2rem, 44rem);
-			--card-height: 19rem;
-			--card-photo: 15rem;
-			--card-text: 19rem;
-			--dock-width: 22rem;
-			--dock-height: 100%;
-			/* Shrinks the docked photo on short screens, so the links below it stay visible. */
-			--dock-photo: clamp(5rem, 100svh - 24rem, 18rem);
-		}
-
-		.photo {
-			--x0: 2rem;
-			--y0: 2rem;
-			--x1: 2rem;
-			--y1: 2rem;
-			--height0: var(--card-photo);
-			--size1: var(--dock-photo);
-		}
-
-		.name {
-			--y0: 1.5rem;
-			--x1: 2rem;
-			--y1: calc(var(--dock-photo) + 3rem);
-			--font0: 2.75rem;
-			--font1: 2.125rem;
-		}
-
-		.bio {
-			--y0: 7.25rem;
-			--x1: 2rem;
-			--y1: calc(var(--dock-photo) + 8rem);
-
-			font-size: 1.125rem;
-			width: calc(var(--card-width) - var(--card-text) - 2rem);
-		}
-
-		.roles {
-			--x0: var(--card-text);
-			--y0: 7.25rem;
-			--x1: 2rem;
-			--y1: calc(var(--dock-photo) + 8rem);
-
-			display: block;
-			width: 18rem;
-			opacity: calc((2 * var(--p) - 1) * var(--text-opacity));
-		}
-
-		.divider {
-			--y0: 14rem;
-			--x1: 2rem;
-			--y1: calc(var(--dock-photo) + 12.375rem);
-
-			width: calc(
-				(var(--card-width) - var(--card-text) - 2rem) * (1 - var(--p)) + 18rem * var(--p)
-			);
-			opacity: var(--text-opacity);
-		}
-
-		.contact {
-			--y0: 15.25rem;
-			--x1: 2rem;
-			--y1: calc(var(--dock-photo) + 13rem + (var(--index) + var(--index-offset, 0)) * 2rem);
-		}
-
-		/* Same line as the email address, aligned to the right edge. */
-		.social {
-			--x0: calc(var(--card-width) - 3.25rem - (4 - var(--index)) * 2.25rem);
-			--y0: 15.25rem;
-		}
-
-		.contact :global(.label) {
-			opacity: 1;
-			max-width: none;
-		}
-
-		.social :global(.label) {
-			opacity: var(--p);
-			max-width: calc(16rem * var(--p));
-		}
-	}
-
-	/* Paper always gets the sidebar. The website comes first, which moves the other links down. */
+	/* Paper always gets the sidebar. */
 	@media print {
-		.panel {
-			--p: 1 !important;
-			--clarity: 1 !important;
-			--index-offset: 1;
-			--dock-photo: 18rem;
-
-			position: absolute;
+		.card,
+		header > .ghost {
+			display: none;
 		}
 
-		.morphing .item {
+		header .dock,
+		header .dock .photo {
+			visibility: visible !important;
+		}
+
+		header .dock {
+			clip-path: none !important;
+			background: var(--color-teal-700) !important;
+		}
+
+		.dock > div {
+			opacity: 1 !important;
 			filter: none !important;
+			transform: none !important;
+		}
+	}
+
+	/* Without JS, the card scrolls away with the page. */
+	@media screen and (scripting: none) {
+		header {
+			position: absolute;
 		}
 	}
 </style>

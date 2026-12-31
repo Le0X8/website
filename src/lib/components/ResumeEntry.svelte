@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { slug } from '#lib/slug.ts';
 	import HeadingAnchor from './HeadingAnchor.svelte';
 	import TagList from './TagList.svelte';
 
 	interface Props {
+		/** Part of public links, so keep it when the title changes. */
+		id: string;
 		title: string;
 		/** Links the title to an external page. */
 		href?: string;
@@ -13,9 +14,7 @@
 		tags?: string[];
 	}
 
-	let { title, href, organization, period, description, tags }: Props = $props();
-
-	let id = $derived(slug(title));
+	let { id, title, href, organization, period, description, tags }: Props = $props();
 </script>
 
 <article class="bg-black/33 px-6 py-4 print:bg-zinc-100 print:px-3 print:py-2">

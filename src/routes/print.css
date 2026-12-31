@@ -1,0 +1,15 @@
+/* The home page prints as a single A4 page. Everything is sized in rem, so this scales all of it. */
+@page {
+	size: A4;
+	margin: 0;
+}
+
+html {
+	font-size: 11.5px;
+}
+
+#content {
+	padding-top: 0 !important;
+	opacity: 1 !important;
+	filter: none !important;
+}

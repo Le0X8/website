@@ -1,16 +1,19 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import type { ClassValue } from 'svelte/elements';
 
 	interface Props {
 		href?: string;
-		icon: Snippet;
-		children: Snippet;
+		class?: ClassValue;
+		icon?: Snippet;
+		/** On small screens, the label is only available to screen readers. */
+		children?: Snippet;
 	}
 
-	let { href, icon, children }: Props = $props();
+	let { href, class: className, icon, children }: Props = $props();
 </script>
 
-<a {href} rel="external" class="flex items-center gap-2 whitespace-nowrap hover:underline">
-	{@render icon()}
-	<span class="label">{@render children()}</span>
+<a {href} rel="external" class={['flex items-center whitespace-nowrap hover:underline', className]}>
+	{@render icon?.()}
+	{#if children}<span class="sr-only side:not-sr-only">{@render children()}</span>{/if}
 </a>

@@ -9,6 +9,9 @@
 	// Dot-directories are skipped by "src", so `.well-known` has to be listed explicitly.
 	"include": [
 		"src",
+		"scripts",
+		"tests",
+		"playwright.config.ts",
 		"src/routes/.well-known/**/*",
 		"vite.config.ts",
 		"prettier.config.js",

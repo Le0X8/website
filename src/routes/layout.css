@@ -2,6 +2,11 @@
 @import '@fontsource-variable/crimson-pro';
 @import '@fontsource-variable/cascadia-code';
 
+/* The profile docks as a sidebar here, and as a top bar everywhere else. */
+@custom-variant side (@media (width >= 48rem), print);
+/* Phones in landscape. */
+@custom-variant short (@media (width < 48rem) and (height < 34rem));
+
 @theme {
 	--font-serif: 'Crimson Pro Variable', 'Crimson Pro', 'Noto Serif', serif;
 	--font-mono: 'Cascadia Code Variable', 'Cascadia Code', monospace;
@@ -19,4 +24,16 @@
 	html[data-smooth-scroll] {
 		scroll-behavior: smooth;
 	}
+}
+
+/* Paper is white, even though the website is dark. */
+@media print {
+	html {
+		color-scheme: light;
+	}
+}
+
+/* The noise scrolls with the page, so it would end where touchpads and phones scroll past the edges. */
+html {
+	overscroll-behavior-y: none;
 }

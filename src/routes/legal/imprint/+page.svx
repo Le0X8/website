@@ -1,6 +1,8 @@
-<svelte:head>
-	<title>Impressum – Leonard Lesinski</title>
-</svelte:head>
+<script>
+	import Seo from '#lib/components/Seo.svelte';
+</script>
+
+<Seo title="Impressum" description="Impressum und Kontakt." noindex />
 
 # Impressum
 
@@ -8,8 +10,8 @@ Angaben gemäß § 5 DDG:
 
 ## Verantwortlicher
 
-![Bitte aktualisieren Sie Ihren Webbrowser, um diesen Inhalt zu sehen.](/legal/imprint/verantwortlicher.avif)
+![Name und Anschrift als Bild. Auf Anfrage per E-Mail erhalten Sie die Anschrift auch als Text.](/legal/imprint/verantwortlicher.avif)
 
 ## Kontakt
 
-![Bitte aktualisieren Sie Ihren Webbrowser, um diesen Inhalt zu sehen.](/legal/imprint/kontakt.avif)
+![Telefonnummer und E-Mail-Adresse als Bild. Barrierefrei erreichen Sie mich über die E-Mail-Adresse auf der Startseite.](/legal/imprint/kontakt.avif)

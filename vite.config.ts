@@ -23,6 +23,8 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+	// Inlined files would need `data:` in the Content Security Policy.
+	build: { assetsInlineLimit: 0 },
 	plugins: [
 		mdsvex({
 			heading_ids: true,
@@ -55,7 +57,24 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter()
+			adapter: adapter(),
+			csp: {
+				directives: {
+					'default-src': ['none'],
+					'script-src': ['self'],
+					'style-src': ['self'],
+					// SvelteKit and transitions set style attributes. Style sheets stay restricted.
+					'style-src-attr': ['unsafe-inline'],
+					'img-src': ['self'],
+					'font-src': ['self'],
+					'connect-src': ['self'],
+					'base-uri': ['none'],
+					'form-action': ['none'],
+					'frame-ancestors': ['none'],
+					'require-trusted-types-for': ['script'],
+					'trusted-types': ['svelte-trusted-html']
+				}
+			}
 		})
 	]
 });

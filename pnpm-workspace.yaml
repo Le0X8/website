@@ -3,3 +3,6 @@ allowBuilds:
   workerd: true
   esbuild: true
 engineStrict: true
+overrides:
+  # Used by the local Cloudflare tooling, older versions have known vulnerabilities.
+  ws: ^8.23.4

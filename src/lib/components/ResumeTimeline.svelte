@@ -10,7 +10,7 @@
 </script>
 
 <ol>
-	{#each entries as entry, i (entry.title)}
+	{#each entries as entry, i (entry.id)}
 		<li class="relative pb-4 pl-8 last:pb-0 print:pb-2 print:pl-6">
 			{#if i === 0}
 				<!-- Fades out towards the top, as the road continues. -->

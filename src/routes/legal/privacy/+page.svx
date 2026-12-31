@@ -1,14 +1,77 @@
-<svelte:head>
-	<title>Privacy Policy – Leonard Lesinski</title>
-</svelte:head>
+<script>
+	import Seo from '#lib/components/Seo.svelte';
+</script>
+
+<Seo
+	title="Privacy Policy"
+	description="What happens to your data when you visit this website."
+	noindex
+/>
 
 # Privacy Policy
 
-This website does not collect any personal data. For your privacy and security, no cookies,
-trackers, advertisement or analytics tools are used.
+Last updated: December 31, 2026
 
-However, Cloudflare Workers, the hosting service for this website, may collect some data as
-described in their [Privacy Policy](https://cloudflare.com/policies/privacy/). This
-data is only collected by Cloudflare on the server side and not by this website.
+**The short version:** this website has no cookies, no analytics, no ads and no third-party content.
+Your browser still has to send some technical data to load the pages, and that data is processed by
+Cloudflare, which hosts this website.
 
-This website does not load any client-side scripts from Cloudflare or other third parties.
+## Who is responsible
+
+I am Leonard Lesinski, and I run this website as a private person. You can find my postal address and
+contact details in the [imprint](/legal/imprint).
+
+## Visiting this website
+
+When you open a page, your browser sends your IP address, the address of the page, the date and time,
+and information about your browser and operating system. Without this data, the website can't be
+delivered to you.
+
+This website runs on Cloudflare Workers, a service of Cloudflare, Inc. (101 Townsend St, San Francisco,
+CA 94107, USA). Cloudflare processes this data on my behalf to deliver the website and to protect it
+against attacks. I don't keep access logs of my own, and I don't use this data to identify you.
+
+The legal basis is Art. 6(1)(f) GDPR. My legitimate interest is to run a secure and reliable website.
+
+Cloudflare may process data in the USA and other countries outside the EU. Cloudflare is certified
+under the EU-U.S. Data Privacy Framework, and its
+[data processing addendum](https://www.cloudflare.com/cloudflare-customer-dpa/) applies. How long
+Cloudflare keeps technical data is described in its
+[privacy policy](https://www.cloudflare.com/privacypolicy/).
+
+## Data stored in your browser
+
+This website remembers your scroll position in the session storage of your browser, so that you end up
+in the same place when you reload a page or go back. This is not used to track you, it never leaves your
+device, and your browser deletes it when you close the tab. It is necessary for the website to work as
+expected (§ 25(2) TDDDG).
+
+## Contacting me
+
+If you write to me, I use your message and your contact details to answer you. The legal basis is
+Art. 6(1)(f) GDPR, or Art. 6(1)(b) GDPR if your message is about a contract. I delete your message when it
+is no longer needed, unless I am legally required to keep it.
+
+## Links to other websites
+
+My profiles and projects are plain links. Nothing is sent to those websites until you follow a link, and
+your browser is told not to pass on which page you came from. After that, their own privacy policies
+apply.
+
+## Your rights
+
+Under the GDPR, you have the right to
+
+- get access to your data (Art. 15),
+- have wrong data corrected (Art. 16),
+- have your data deleted (Art. 17),
+- restrict the processing of your data (Art. 18),
+- receive your data in a portable format (Art. 20), and
+- **object to processing that is based on legitimate interests (Art. 21)**.
+
+To use these rights, just write to me. You can also complain to a data protection authority
+(Art. 77), for example the
+[State Commissioner for Data Protection and Freedom of Information of North Rhine-Westphalia](https://www.ldi.nrw.de/).
+
+You don't have to give me any data, but this website can't be delivered without the technical data
+described above. There is no automated decision-making or profiling.

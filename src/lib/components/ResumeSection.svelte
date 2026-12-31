@@ -1,17 +1,16 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { slug } from '#lib/slug.ts';
 	import HeadingAnchor from './HeadingAnchor.svelte';
 
 	interface Props {
+		/** Part of public links, so keep it when the title changes. */
+		id: string;
 		title: string;
 		icon: Snippet;
 		children?: Snippet;
 	}
 
-	let { title, icon, children }: Props = $props();
-
-	let id = $derived(slug(title));
+	let { id, title, icon, children }: Props = $props();
 </script>
 
 <section>
